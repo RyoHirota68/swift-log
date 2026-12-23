@@ -1,0 +1,42 @@
+name: probe swift-testing result files
+on:
+  workflow_dispatch:
+  push:
+    branches: [xcmutate-probe]
+    paths: [.github/workflows/xcmutate-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["6.3", "6.4"]
+    runs-on: ubuntu-latest
+    container: swift:${{ matrix.swift }}
+    steps:
+      - name: Two Swift Testing targets, one crashes
+        shell: bash
+        run: |
+          set -x
+          mkdir -p /tmp/p/Sources/Lib /tmp/p/Tests/ATests /tmp/p/Tests/BTests && cd /tmp/p
+          cat > Package.swift <<'P'
+          // swift-tools-version: 6.0
+          import PackageDescription
+          let package = Package(name: "P", targets: [
+            .target(name: "Lib"),
+            .testTarget(name: "ATests", dependencies: ["Lib"]),
+            .testTarget(name: "BTests", dependencies: ["Lib"]),
+          ])
+          P
+          echo 'public func f() -> [Int] { [] }' > Sources/Lib/Lib.swift
+          printf 'import Testing\nimport Lib\n@Test func a1() { #expect(f().count == 1); _ = f()[0] }\n@Test func a2() { #expect(true) }\n' > Tests/ATests/A.swift
+          printf 'import Testing\nimport Lib\n@Test func b1() { #expect(f().isEmpty) }\n@Test func b2() { #expect(true) }\n@Test func b3() { #expect(true) }\n' > Tests/BTests/B.swift
+          swift build --build-tests 2>&1 | tail -2
+          for i in 1 2 3; do
+            rm -rf out$i && mkdir out$i
+            swift test --skip-build --parallel -v --xunit-output out$i/tests.xml > out$i/log.txt 2>&1; echo "exit $?"
+            grep -E 'error: Process|Test run with|crashed' out$i/log.txt | cut -c1-300
+            ls -la out$i /tmp/swiftpm-test-output-* 2>/dev/null
+            for f in out$i/*.xml; do echo "== $f"; cat "$f"; echo; done
+          done
