@@ -38,8 +38,8 @@ jobs:
           while IFS='|' read -r expected key; do
             [ -z "$key" ] && continue
             echo "::group::$expected $key"
-            xcmutate apply "$key" 2>&1 | tail -15
-            timeout 300 swift test > "$RUNNER_TEMP/t.log" 2>&1; st=$?
+            xcmutate apply "$key" < /dev/null 2>&1 | tail -15
+            timeout 300 swift test < /dev/null > "$RUNNER_TEMP/t.log" 2>&1; st=$?
             grep -E '✘|error: |Fatal error|Executed .* tests|Test run with|exited with' "$RUNNER_TEMP/t.log" | cut -c1-220 | head -12
             git checkout -q -- Sources Tests
             echo "::endgroup::"
