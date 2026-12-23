@@ -34,6 +34,7 @@ jobs:
       - name: Apply each mutant and run swift test
         shell: bash
         run: |
+          set +e
           cp .github/xcmutate-verify.keys "$RUNNER_TEMP/keys"
           while IFS='|' read -r expected key; do
             [ -z "$key" ] && continue
