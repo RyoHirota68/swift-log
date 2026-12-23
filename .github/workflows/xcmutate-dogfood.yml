@@ -1,5 +1,6 @@
 name: xcmutate dogfood (init, then run)
 on:
+  workflow_dispatch:
   push:
     branches: [xcmutate-dogfood]
     paths: [.github/xcmutate-dogfood.env, .github/workflows/xcmutate-dogfood.yml]
