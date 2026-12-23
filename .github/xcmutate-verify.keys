@@ -1,0 +1,11 @@
+Survived|Sources/Logging/Logger+Attributes.swift::extension Logger.MetadataValueAttributes._isEqual(to:)::guard-removal::1bfb0feaa62e4a31
+Survived|Sources/Logging/Handlers/StreamLogHandler.swift::StreamLogHandler.prepareMetadata(base:provider:explicit:error:)::operand-removal::61dd9656af43993f
+Survived|Sources/InMemoryLogging/InMemoryLogHandler.swift::InMemoryLogHandler.Entry.==(lhs:rhs:)::operand-removal::76d8ae7964654048
+Survived|Sources/Logging/Handlers/StreamLogHandler.swift::StdioOutputStream.init(file:flushMode:lock:unlock:write:flush:)::boundary::be7d864345c1edac
+Killed|Sources/Logging/Handlers/StreamLogHandler.swift::StreamLogHandler.prepareMetadata(base:provider:explicit:error:)::operand-removal::36bdeb8022f09753
+Killed|Sources/Logging/Logger+Attributes.swift::extension Logger.MetadataValueAttributes._remove(key:)::condition-constant::5b8074232bba87bd
+Killed|Sources/Logging/Logger+Attributes.swift::extension Logger.MetadataValue.StringInterpolation.appendInterpolation(_:)::side-effect-removal::04dcf30b70dce09c
+Crash|Sources/Logging/Logger.swift::extension Logger._log(level:_:error:metadata:source:file:function:line:)::condition-constant::fc6d38a4eeb831fd
+Timeout|Sources/Logging/Locks.swift::ReadWriteLock.unlock()::empty-body::ed0c18338e144a32
+RunnerError|Sources/Logging/Handlers/StreamLogHandler.swift::StreamLogHandler.log(event:)::empty-body::367673a94249a811
+RunnerError|Sources/Logging/Logger.swift::extension Logger.critical(_:error:metadata:source:file:function:line:)::side-effect-removal::be3a4cf6d74ee55c

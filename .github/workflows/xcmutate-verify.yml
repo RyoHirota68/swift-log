@@ -1,0 +1,48 @@
+name: verify verdicts by hand
+on:
+  workflow_dispatch:
+  push:
+    branches: [xcmutate-verify]
+    paths: [.github/xcmutate-verify.keys, .github/workflows/xcmutate-verify.yml]
+permissions:
+  contents: read
+env:
+  XCMUTATE_SHA: 2f607514f6d47bef30be4f9dbcb1b0796bb744d6
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/xcmutate/.build
+          key: xcmutate-linux-${{ env.XCMUTATE_SHA }}
+      - name: Build xcmutate
+        shell: bash
+        run: |
+          set -eo pipefail
+          T="$RUNNER_TEMP/xcmutate"
+          if [ ! -d "$T/.git" ]; then mkdir -p "$T" && cd "$T" && git init -q && git remote add origin https://github.com/RyoHirota68/xcmutate.git; fi
+          cd "$T" && git fetch -q --depth 1 origin "$XCMUTATE_SHA" && git checkout -q FETCH_HEAD
+          swift build -c release --product xcmutate 2>&1 | tail -3
+          echo "$T/.build/release" >> "$GITHUB_PATH"
+      - name: Build the tests once
+        run: swift build --build-tests 2>&1 | tail -3
+      - name: Apply each mutant and run swift test
+        shell: bash
+        run: |
+          cp .github/xcmutate-verify.keys "$RUNNER_TEMP/keys"
+          while IFS='|' read -r expected key; do
+            [ -z "$key" ] && continue
+            echo "::group::$expected $key"
+            xcmutate apply "$key" 2>&1 | tail -15
+            timeout 300 swift test > "$RUNNER_TEMP/t.log" 2>&1; st=$?
+            grep -E '✘|error: |Fatal error|Executed .* tests|Test run with|exited with' "$RUNNER_TEMP/t.log" | cut -c1-220 | head -12
+            git checkout -q -- Sources Tests
+            echo "::endgroup::"
+            echo "RESULT expected=$expected swift-test-exit=$st key=$key" | tee -a "$RUNNER_TEMP/results"
+          done < "$RUNNER_TEMP/keys"
+          cat "$RUNNER_TEMP/results" >> "$GITHUB_STEP_SUMMARY"
