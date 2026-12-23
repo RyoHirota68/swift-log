@@ -18,7 +18,7 @@ jobs:
       - name: Two Swift Testing targets, one crashes
         shell: bash
         run: |
-          set -x
+          set +e -x
           mkdir -p /tmp/p/Sources/Lib /tmp/p/Tests/ATests /tmp/p/Tests/BTests && cd /tmp/p
           cat > Package.swift <<'P'
           // swift-tools-version: 6.0
