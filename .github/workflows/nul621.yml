@@ -3,7 +3,9 @@ on: push
 jobs:
   linux:
     runs-on: ubuntu-latest
-    strategy: { matrix: { swift: ['6.3', '6.4'] } }
+    strategy:
+      matrix:
+        swift: ['6.3', '6.4']
     container: swift:${{ matrix.swift }}
     steps:
       - uses: actions/checkout@v4
@@ -14,4 +16,6 @@ jobs:
       - shell: bash
         run: set +e; cd pkg; swift test --xunit-output plain.xml > log2.txt 2>&1; echo "rc=$?" >> log2.txt; grep -v '^\[' log2.txt | tail -30; for f in plain*.xml; do echo "== $f"; cat -v "$f"; echo; done
       - uses: actions/upload-artifact@v4
-        with: { name: out-${{ matrix.swift }}, path: pkg/*.xml }
+        with:
+          name: out-${{ matrix.swift }}
+          path: pkg/*.xml
