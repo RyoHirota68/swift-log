@@ -1,0 +1,13 @@
+name: nul621
+on: push
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd pkg && (swift test --parallel --xunit-output out.xml > log.txt 2>&1; echo "rc=$?" >> log.txt); ls -la; true
+      - run: cd pkg && cat log.txt | grep -v '^\[' ; for f in *.xml; do echo "== $f"; od -c "$f" | tail -5; cat -v "$f"; echo; done
+      - run: cd pkg && (swift test --xunit-output plain.xml > log2.txt 2>&1; echo "rc=$?" >> log2.txt); grep -v '^\[' log2.txt | tail -30; for f in plain*.xml; do echo "== $f"; cat -v "$f"; echo; done
+      - uses: actions/upload-artifact@v4
+        with: { name: out, path: pkg/*.xml }
